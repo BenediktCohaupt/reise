@@ -8,7 +8,7 @@ const Plan=(()=>{
  const MAX={1:3,2:4,3:5},START=540,ENDE=1260;
  const rad=Math.PI/180;
  function km(a,b){const x=Math.sin((b.lat-a.lat)*rad/2),y=Math.sin((b.lon-a.lon)*rad/2);return 12742*Math.asin(Math.min(1,Math.sqrt(x*x+Math.cos(a.lat*rad)*Math.cos(b.lat*rad)*y*y)))}
- function weg(a,b){const l=km(a,b)*1.3;if(l<1.3)return{min:Math.max(5,Math.ceil(l/4.5*60/5)*5),km:l,fuss:true};
+ function weg(a,b){const l=km(a,b)*1.3;if(!a.ins!==!b.ins||a.ins&&b.ins&&l>3)return{min:Math.ceil((l/25*60+40)/10)*10,km:l,fuss:false,boot:true};if(l<1.3)return{min:Math.max(5,Math.ceil(l/4.5*60/5)*5),km:l,fuss:true};
   const m=6+Math.min(l,10)/25*60+Math.max(0,l-10)/50*60;return{min:Math.ceil(m/5)*5,km:l,fuss:false}}
  const auf=(t,r=5)=>Math.ceil(t/r)*r;
  const hm=t=>{t=Math.round(t)%1440;return String(Math.floor(t/60)).padStart(2,'0')+':'+String(t%60).padStart(2,'0')};
@@ -72,8 +72,10 @@ const Plan=(()=>{
 
  const istEss=o=>o.k==='essen'||o.k==='nacht'||o.k==='cafe';
  const grenze={essen:2,strand:2,nacht:1,cafe:1,well:1,aktiv:2};
- const halt=(o,tempo)=>({o,d:Math.round((DAUER[o.k]||90)*(tempo===1?1.2:tempo===3?.85:1)/15)*15,f:''});
- function passt(tag,o,max){if(tag.length>=max)return false;const g=grenze[o.k];if(g&&tag.filter(x=>x.k===o.k).length>=g)return false;return true}
+ const halt=(o,tempo)=>({o,d:o.ins?300:Math.round((DAUER[o.k]||90)*(tempo===1?1.2:tempo===3?.85:1)/15)*15,f:''});
+ /* eine Insel füllt den Tag, danach passt nur noch Abendprogramm */
+ const abend=o=>o.k==='nacht';
+ function passt(tag,o,max){if(tag.length>=max)return false;if(!abend(o)&&tag.some(x=>x.ins)||o.ins&&tag.some(x=>!abend(x)))return false;const g=grenze[o.k];if(g&&tag.filter(x=>x.k===o.k).length>=g)return false;return true}
  const last=(tag,basis,tempo)=>{const h=ordne(tag.map(o=>halt(o,tempo)),{basis});return zeiten(h,{basis,roh:true})};
  const voll=(tag,basis,tempo)=>last(tag,basis,tempo).ende>(tag.some(o=>o.k==='nacht'||o.k==='essen')?1380:1230);
 
@@ -85,7 +87,7 @@ const Plan=(()=>{
   if(fest){ /* nur einsortieren: erst kürzester Umweg in einen passenden Tag, sonst ein freier Tag */
    for(const d of tage)aus[d]=(fest[d]||[]).slice();
    for(const o of orte){let b=null;
-    tage.forEach((d,i)=>{const t=aus[d].map(h=>h.o);if(!passt(t,o,platz(i)))return;const nah=t.length?Math.min(...t.map(x=>km(x,o))):(basis?km(basis,o)*.5:0)+6;if(b&&nah>=b.n)return;if(t.length&&(voll([...t,o],basis,tempo)||nah>(istEss(o)?7:15)))return;b={n:nah,d}});
+    tage.forEach((d,i)=>{const t=aus[d].map(h=>h.o);if(!passt(t,o,platz(i)))return;if(o.ins&&platz(i)<max)return;const nah=t.length?Math.min(...t.map(x=>km(x,o))):(basis?km(basis,o)*.5:0)+6;if(b&&nah>=b.n)return;if(t.length&&(voll([...t,o],basis,tempo)||nah>(istEss(o)?7:15)))return;b={n:nah,d}});
     if(!b){rest.push(o);continue}
     const neu=halt(o,tempo),alt=aus[b.d];let bp=null; /* Reihenfolge der alten Halte bleibt */
     for(let p=0;p<=alt.length;p++){const a=alt.slice();a.splice(p,0,neu);const k=zeiten(a,{basis,datum:b.d,roh:true}).kosten;if(!bp||k<bp.k)bp={k,a}}

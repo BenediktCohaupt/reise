@@ -88,10 +88,13 @@ const Orte=(()=>{
  async function bilder(l){const mit=l.filter(o=>!o.b&&o.datei).slice(0,100);for(let i=0;i<mit.length;i+=50){const t=mit.slice(i,i+50);try{const j=await api('commons.wikimedia.org',{prop:'imageinfo',iiprop:'url',iiurlwidth:'960',titles:t.map(o=>'File:'+o.datei).join('|')});const nach=new Map((j.query?.normalized||[]).map(x=>[x.to,x.from]));for(const p of j.query?.pages||[]){const u=bild(p.imageinfo?.[0]?.thumburl);if(!u)continue;for(const o of t)if('File:'+o.datei===p.title||nach.get(p.title)==='File:'+o.datei){o.b=u;o.bn=p.title.replace(/^File:/,'')}}}catch(e){break}}}
 
  /* Alles holen. sag(text, anteil) meldet den Fortschritt */
- async function suche(reise,sag){const m={lat:reise.lat,lon:reise.lon},r=reise.r,basis=reise.unt,dach=/^(DE|AT|CH|LI|LU)$/.test(reise.cc),fehl=[];let fertig=0;const teile=[['Wikipedia',()=>wiki('en',m,r,dach?2:4)],['Wikipedia (deutsch)',()=>wiki('de',m,r,dach?5:2)],['Wikivoyage',()=>voyage('de',m,r)],['Wikivoyage (englisch)',()=>voyage('en',m,r)],['OpenStreetMap',()=>osm(m,r,basis,reise.int)]];
-  const l=await Promise.all(teile.map(async([n,f])=>{try{return await f()}catch(e){fehl.push(n+': '+e.message);return[]}finally{fertig++;sag&&sag(fertig<teile.length?`${fertig} von ${teile.length} Quellen gelesen`:'Fotos werden zugeordnet',fertig/(teile.length+1))}}));
-  let o=misch([l[1],l[0],l[2],l[3],l[4]]);o=o.filter(x=>Plan.km(x,m)<=r*1.15);await bilder(o);for(const x of o)x.r=ruhm(x);
-  o.sort((a,b)=>b.r-a.r);return{orte:o.slice(0,450),fehl,alle:fehl.length===teile.length}}
+ async function suche(reise,sag,zwischen){const m={lat:reise.lat,lon:reise.lon},r=reise.r,basis=reise.unt,dach=/^(DE|AT|CH|LI|LU)$/.test(reise.cc),fehl=[];let fertig=0;const teile=[['Wikipedia',()=>wiki('en',m,r,dach?2:4)],['Wikipedia (deutsch)',()=>wiki('de',m,r,dach?5:2)],['Wikivoyage',()=>voyage('de',m,r)],['Wikivoyage (englisch)',()=>voyage('en',m,r)],['OpenStreetMap',()=>osm(m,r,basis,reise.int)]];
+  const l=await Promise.all(teile.map(async([n,f])=>{const ich=teile.find(x=>x[0]===n);try{return ich.erg=await f()}catch(e){fehl.push(n+': '+e.message);return[]}finally{fertig++;ich.ok=true;if(zwischen&&n!=='OpenStreetMap'&&teile.slice(0,4).every(x=>x.ok)&&!teile[4].ok)setTimeout(()=>{if(!teile[4].ok)zusammen(teile.slice(0,4).map(x=>x.erg||[])).then(z=>{if(!teile[4].ok&&z.length)zwischen(z)})});sag&&sag(fertig<teile.length?`${fertig} von ${teile.length} Quellen gelesen`:'Fotos werden zugeordnet',fertig/(teile.length+1))}}));
+  /* OpenStreetMap ist oft langsam: Die anderen Quellen zeigen schon Karten, der Rest kommt dazu */
+  async function zusammen(l){let o=misch([l[1],l[0],l[2],l[3],l[4]||[]]);const kern=s=>norm(String(s).replace(/\b(ko|koh|insel|island|isla|ilha|isle|provinz|province|region|stadt|city)\b/gi,'')),zn=kern(reise.n);o=o.filter(x=>x.k!=='natur'||kern(x.n)!==zn); /* das Reiseziel selbst ist kein Ausflug */
+  for(const x of o)if(x.k==='natur'&&/\b(island|isle|islet|archipelago)\b|insel\b|inselgruppe/i.test(x.x)&&!/\b(park|garden|river|lake)\b/i.test(x.x)&&Plan.km(x,basis||m)>4)x.ins=1;o=o.filter(x=>Plan.km(x,m)<=r*1.15);await bilder(o);for(const x of o)x.r=ruhm(x);
+  return o.sort((a,b)=>b.r-a.r).slice(0,450)}
+  return{orte:await zusammen(l),fehl}}
 
  /* kurze Texte für die nächsten Karten nachladen (deutsch, sonst englisch) */
  async function texte(l){const je={};for(const o of l){const m=/^https:\/\/(de|en)\.wikipedia\.org\/wiki\/(.+)$/.exec(o.u||'');if(!m||o.tx)continue;(je[m[1]]||(je[m[1]]=[])).push([o,decodeURIComponent(m[2]).replace(/_/g,' ')])}
@@ -102,6 +105,6 @@ const Orte=(()=>{
 
  const ziel=q=>Netz.json('https://geocoding-api.open-meteo.com/v1/search?'+new URLSearchParams({name:q,count:'8',language:'de',format:'json'})).then(j=>(j.results||[]).filter(x=>!/^(AIR|RST|SCH|HSP)/.test(x.feature_code)).slice(0,6).map(x=>({n:x.name,lat:x.latitude,lon:x.longitude,cc:x.country_code||'',sub:[x.admin1!==x.name?x.admin1:'',x.country].filter(Boolean).join(', '),pop:x.population||0,fc:x.feature_code||''})));
  const adresse=(q,m)=>Netz.json('https://nominatim.openstreetmap.org/search?'+new URLSearchParams({q,format:'jsonv2',limit:'6','accept-language':'de',...(m?{viewbox:[m.lon-.6,m.lat+.6,m.lon+.6,m.lat-.6].join(','),bounded:'0'}:{})})).then(j=>(Array.isArray(j)?j:[]).map(x=>({n:String(x.name||x.display_name||'').split(',')[0].slice(0,80),lat:+x.lat,lon:+x.lon,sub:String(x.display_name||'').split(', ').slice(1,4).join(', ').slice(0,120),id:'o'+String(x.osm_type||'n')[0]+x.osm_id,art:x.type||''})).filter(x=>x.n&&Number.isFinite(x.lat)));
- return{suche,texte,urheber,ziel,adresse,kat,klein,norm,_t:{vorlagen,saub,misch,ruhm,bild}}
+ return{gleich,suche,texte,urheber,ziel,adresse,kat,klein,norm,_t:{vorlagen,saub,misch,ruhm,bild}}
 })();
 if(typeof module!=='undefined')module.exports={Orte,KAT,RL};

@@ -1,6 +1,6 @@
 // Start ohne Netz. Bei JEDER Änderung an der App APP hochzählen, sonst kommt sie nie an.
 // Alle Apps unter benediktcohaupt.github.io teilen sich den Speicher: nur eigene Caches (reise-app-) anfassen.
-const APP = 'reise-app-v1', LIB = 'reise-app-lib1'; // LIB nur hochzählen, wenn sich etwas in lib/ ändert (1,6 MB)
+const APP = 'reise-app-v2', LIB = 'reise-app-lib1'; // LIB nur hochzählen, wenn sich etwas in lib/ ändert (1,6 MB)
 const BILD = 'reise-app-bild', KACHEL = 'reise-app-karte', ORTE = 'reise-app-orte'; // gespeicherte Fotos, Karte und Ortslisten überleben Updates
 const MAX = { [BILD]: 700, [KACHEL]: 1600 };
 const FILES = ['./', 'plan.js', 'orte.js', 'karte.js', 'sync.js', 'ui.js', 'app.js', 'manifest.webmanifest', 'icon-180.png?v=1', 'icon-192.png?v=1'];
@@ -12,7 +12,8 @@ let zaehl = 0;
 async function kuerze(n) { const c = await caches.open(n), k = await c.keys(); for (const r of k.slice(0, Math.max(0, k.length - MAX[n]))) await c.delete(r); }
 async function gemerkt(n, schluessel, r, e) { // zuerst der Speicher, sonst Netz und ablegen
   const c = await caches.open(n), t = await c.match(schluessel); if (t) return t;
-  const a = await fetch(r);
+  // Mit CORS ist der Status lesbar: Fehlerseiten (429, 503) landen so nie im Speicher
+  const a = await fetch(new Request(r.url, { mode: 'cors', credentials: 'omit' })).catch(() => fetch(r));
   if (a.ok || a.type === 'opaque') { const k = a.clone(); e.waitUntil(c.put(schluessel, k).then(() => ++zaehl % 60 ? 0 : kuerze(n)).catch(() => {})); }
   return a;
 }

@@ -32,7 +32,7 @@ html{height:100%;touch-action:manipulation;-webkit-text-size-adjust:100%;backgro
 body{position:fixed;inset:0 0 auto 0;height:var(--app-h,100dvh);margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 -apple-system,system-ui,"Segoe UI",Roboto,sans-serif;overflow:hidden;display:flex;flex-direction:column}
 button{font:inherit;color:inherit;cursor:pointer;background:none;border:0;padding:0;text-align:inherit}
 a{color:inherit}
-h1,h2,h3,p,ul,ol{margin:0;padding:0}ul,ol{list-style:none}
+h1,h2,h3,p,ul,ol{margin:0;padding:0}h1,h2,.li b,.ha b{overflow-wrap:anywhere}.pgt .num{flex:none}ul,ol{list-style:none}
 input,select,textarea{font:inherit;font-size:16px;color:var(--ink);background:var(--s2);border:1px solid transparent;border-radius:var(--r1);padding:10px 12px;width:100%;min-height:44px}
 input::placeholder,textarea::placeholder{color:#8e8e98}
 input[type=date]{appearance:none;-webkit-appearance:none;text-align:left}input::-webkit-date-and-time-value{text-align:left}
@@ -50,7 +50,7 @@ svg.i{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke
 header.top{flex:none;position:relative;z-index:20;background:var(--bg);padding:calc(8px + env(safe-area-inset-top)) var(--rr) 8px var(--rl)}
 .pb{display:block;width:100%;min-height:44px}
 .pgt{display:flex;align-items:center;gap:4px;font-size:13px;line-height:24px;color:var(--mute);white-space:nowrap}
-.pgt b{font-size:17px;font-weight:700;letter-spacing:-.02em;color:var(--ink)}
+.pgt b{overflow:hidden;text-overflow:ellipsis;font-size:17px;font-weight:700;letter-spacing:-.02em;color:var(--ink)}
 .pgt svg{width:16px;height:16px;margin-right:auto}
 .pgt .pc{font-size:15px;font-weight:700;color:var(--ink);margin-left:6px}
 .pbx{display:block;height:6px;margin-top:4px;border-radius:3px;background:var(--s2);overflow:hidden}
@@ -72,7 +72,7 @@ header.top{flex:none;position:relative;z-index:20;background:var(--bg);padding:c
 .lh h2 small{display:block;font-size:13px;font-weight:400;letter-spacing:0;color:var(--mute);margin-top:2px}
 .ib{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-width:44px;min-height:44px;padding:0 14px;border-radius:var(--r2);background:var(--s2);font-weight:500;font-size:15px;text-decoration:none;text-align:center;white-space:nowrap}
 /* Alles Drückbare gibt schon beim Aufsetzen des Fingers nach */
-.ib,.money,.chip,.seg button,.tb,.pt,.toast button{transition:transform .12s var(--k),opacity .2s}
+.ib,.money,.chip,.seg button,.tb,.pt,.toast button{flex:none;white-space:nowrap;transition:transform .12s var(--k),opacity .2s}
 .ib:active,.money:active,.chip:active,.seg button:active,.toast button:active{transform:scale(.97)}
 .tb:not(.tbscan):active svg,.ck .m:active .bx{transform:scale(.9)}
 .li:active,.st:active,.ck .m:active,.ck .go:active,summary:active{background:var(--s2)}.pb:active{opacity:.7}
@@ -152,7 +152,7 @@ details .ib,details .box .ib{background:var(--s3)}
 #kw .km{position:absolute;inset:0}#kw .km canvas{outline:0}
 #kw .ueb{position:absolute;right:8px;top:8px;z-index:3;background:#222228e6}
 #kw .mld{position:absolute;inset:0;display:grid;place-items:center;text-align:center;color:var(--mute);font-size:14px;padding:16px 60px;pointer-events:none}
-.maplibregl-ctrl-attrib{font-size:11px!important;background:#0b0b0ecc!important;color:#c8c8d0!important;border-radius:8px!important}.maplibregl-ctrl-attrib a{color:#c8c8d0!important}.maplibregl-ctrl-attrib-button{filter:invert(1)}
+#kw .qu{position:absolute;right:8px;bottom:6px;z-index:3;font-size:11px;line-height:18px;color:#c8c8d0;background:#0b0b0eb3;border-radius:6px;padding:0 7px}#kw .qu a{text-decoration:none}
 .nd{width:44px;height:44px;display:grid;place-items:center;cursor:pointer}
 .nd i{min-width:28px;height:28px;border-radius:14px;padding:0 6px;background:var(--acc);color:var(--accink);font-style:normal;font-weight:700;font-size:14px;display:grid;place-items:center;border:2px solid #0b0b0e;box-shadow:0 2px 8px #000a;transition:transform .15s var(--k)}
 .nd.an{z-index:3}.nd.an i{transform:scale(1.25);background:#fff;color:#111}.nd.basis i{background:#fff;color:#111}.nd.basis svg{width:16px;height:16px}
@@ -167,7 +167,7 @@ details .ib,details .box .ib{background:var(--s3)}
 .fo u{position:absolute;left:4px;top:4px;min-width:20px;height:20px;border-radius:10px;background:var(--acc);color:var(--accink);font-size:12px;line-height:20px;font-weight:700;text-align:center;text-decoration:none;padding:0 4px}
 .ha .t b{display:block;font-weight:600;line-height:1.3;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
 .ha .t small{display:block;font-size:13px;color:var(--mute);line-height:1.35;margin-top:2px}.ha .t small.zu{color:#ffb3a0}
-.ha .mehr,.ha .gr{width:44px;height:60px;display:grid;place-items:center;color:#8e8e98;flex:none}.ha .gr{touch-action:none;cursor:grab;width:40px;margin-right:4px}.ha .mehr:active,.ha .gr:active{color:var(--ink)}
+.ha .mehr,.ha .gr{width:44px;height:60px;display:grid;place-items:center;color:#8e8e98;flex:none}.ha .gr{touch-action:none;cursor:grab}.ha .mehr:active,.ha .gr:active{color:var(--ink)}
 .zw{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--mute);padding:7px 0 7px 29px;min-height:34px;position:relative}
 .zw::before{content:"";width:2px;align-self:stretch;min-height:20px;border-radius:1px;background:#3a3a44;margin-right:12px}
 .zw svg.i{width:16px;height:16px}.zw button{min-height:44px;margin:-8px 0;padding:0 12px;border-radius:12px;color:var(--acc);font-weight:600;font-size:14px;margin-left:auto}

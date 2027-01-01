@@ -21,7 +21,7 @@ const Karte=(()=>{
   {id:'bahn',type:'line',source:'o','source-layer':'transportation',minzoom:10,filter:['==',['get','class'],'rail'],paint:{'line-color':'#50545f','line-width':1,'line-dasharray':[4,3]}},
   {id:'grenze',type:'line',source:'o','source-layer':'boundary',filter:['<=',['get','admin_level'],4],paint:{'line-color':'#6b6f7c','line-width':.8,'line-dasharray':[3,2]}},
   {id:'nstr',type:'symbol',source:'o','source-layer':'transportation_name',minzoom:13.5,layout:{'symbol-placement':'line','text-field':NAME,'text-font':['Noto Sans Regular'],'text-size':11},paint:{'text-color':'#a7abb6','text-halo-color':'#1d1f24','text-halo-width':1.4}},
-  {id:'nwas',type:'symbol',source:'o','source-layer':'water_name',layout:{'text-field':NAME,'text-font':['Noto Sans Italic'],'text-size':12,'text-max-width':7},paint:{'text-color':'#6fa7b5','text-halo-color':'#10303a','text-halo-width':1}},
+  {id:'nwas',type:'symbol',source:'o','source-layer':'water_name',layout:{'text-field':NAME,'text-font':['Noto Sans Regular'],'text-size':12,'text-max-width':7},paint:{'text-color':'#6fa7b5','text-halo-color':'#10303a','text-halo-width':1}},
   {id:'nort',type:'symbol',source:'o','source-layer':'place',filter:['in',['get','class'],['literal',['city','town','village','suburb','island']]],layout:{'text-field':NAME,'text-font':['Noto Sans Regular'],'text-size':['match',['get','class'],'city',15,'town',13,11.5],'text-max-width':8,'symbol-sort-key':['coalesce',['get','rank'],20]},paint:{'text-color':'#d7d9df','text-halo-color':'#15171b','text-halo-width':1.5}}]};
  /* Strecke des Tages: gerade Verbindung, keine Straßenführung */
  const linie=p=>({type:'Feature',properties:{},geometry:{type:'LineString',coordinates:p.length>1?p.map(x=>[x.lon,x.lat]):[]}});
@@ -34,8 +34,8 @@ const Karte=(()=>{
   if(el.parentNode!==huelle){huelle.replaceChildren(el)}
   try{await hole()}catch(e){if(w===wartet)huelle.innerHTML='<div class="mld">Karte konnte nicht geladen werden.</div>';return}
   if(w!==wartet)return;
-  if(!karte){karte=new M.Map({container:el,style:stil,center:[10,48],zoom:3,attributionControl:{compact:true},dragRotate:false,pitchWithRotate:false,touchPitch:false,locale:{'AttributionControl.ToggleAttribution':'Quellen','Map.Title':'Karte','Marker.Title':'Ort'}});karte.touchZoomRotate.disableRotation();
-   karte.on('load',()=>{karte.addSource('tag',{type:'geojson',data:linie(karte.strecke||[])});karte.addLayer({id:'tag',type:'line',source:'tag',layout:{'line-cap':'round','line-join':'round'},paint:{'line-color':'#3fd0c9','line-width':3,'line-dasharray':[1,1.8]}},'nort');karte.fertig=true;$('.maplibregl-compact-show',el)?.classList.remove('maplibregl-compact-show')});
+  if(!karte){karte=new M.Map({container:el,style:stil,center:[10,48],zoom:3,attributionControl:false,dragRotate:false,pitchWithRotate:false,touchPitch:false,locale:{'Map.Title':'Karte','Marker.Title':'Ort'}});karte.touchZoomRotate.disableRotation();
+   karte.on('load',()=>{karte.addSource('tag',{type:'geojson',data:linie(karte.strecke||[])});karte.addLayer({id:'tag',type:'line',source:'tag',layout:{'line-cap':'round','line-join':'round'},paint:{'line-color':'#3fd0c9','line-width':3,'line-dasharray':[1,1.8]}},'nort');karte.fertig=true});
    karte.on('error',()=>{})}
   karte.resize();marken.forEach(x=>x.remove());marken=punkte.map(p=>{const d=document.createElement('button');d.className='nd '+(p.kl||'')+(p.an?' an':'');d.innerHTML=`<i>${p.t}</i>`;d.setAttribute('aria-label',p.n||'Ort');d.onclick=e=>{e.stopPropagation();p.fn&&p.fn()};return new M.Marker({element:d}).setLngLat([p.lon,p.lat]).addTo(karte)});
   karte.strecke=strecke;if(karte.fertig)karte.getSource('tag').setData(linie(strecke));
@@ -49,7 +49,7 @@ const Karte=(()=>{
   for(let z=3;z<=11;z++)for(let x=kx(m.lon-dn,z);x<=kx(m.lon+dn,z);x++)for(let y=ky(m.lat+dl,z);y<=ky(m.lat-dl,z);y++)add(z,x,y);
   for(const o of orte)for(const z of[12,13,14]){const x=kx(o.lon,z),y=ky(o.lat,z);for(const[a,c]of z<14?[[0,0],[1,0],[-1,0],[0,1],[0,-1]]:[[0,0]])add(z,x+a,y+c)}
   const l=[...s].map(k=>{const[z,x,y]=k.split('/');return vor.replace('{z}',z).replace('{x}',x).replace('{y}',y)});
-  for(const f of['Noto Sans Regular','Noto Sans Italic'])for(const g of['0-255','256-511','512-767','7680-7935'])l.push(`${URL0}/fonts/${encodeURIComponent(f)}/${g}.pbf`);
+  for(const f of['Noto Sans Regular'])for(const g of['0-255','256-511','512-767','7680-7935'])l.push(`${URL0}/fonts/${encodeURIComponent(f)}/${g}.pbf`);
   let n=0,fehl=0;const lauf=async()=>{for(let u;u=l.shift();){await Netz.warte('tiles.openfreemap.org');try{const r=await fetch(u);if(!r.ok&&r.status!==404&&r.status!==204)fehl++;await r.arrayBuffer()}catch(e){fehl++}n++;sag&&sag(n,n+l.length)}};await Promise.all([lauf(),lauf(),lauf(),lauf()]);return fehl}
  return{zeig,passe,flieg,vorladen}
 })();

@@ -5,10 +5,11 @@ const tage = n => Array.from({ length: n }, (_, i) => { const d = new Date(Date.
 let t0 = Date.now(), max = 0;
 for (let r = 0; r < 250; r++) {
   const n = Math.floor(z() * 70), D = 1 + Math.floor(z() * 24), tempo = 1 + Math.floor(z() * 3), R = z() < .3 ? .6 : .15;
-  const o = Array.from({ length: n }, (_, i) => ({ id: i, k: K[Math.floor(z() * 10)], lat: 7.9 + (z() - .5) * R, lon: 98.3 + (z() - .5) * R, oh: z() < .3 ? '10:00-18:00' : '' }));
+  const o = Array.from({ length: n }, (_, i) => ({ id: i, k: K[Math.floor(z() * 10)], lat: 7.9 + (z() - .5) * R, lon: 98.3 + (z() - .5) * R, oh: z() < .3 ? '10:00-18:00' : '', ins: z() < .05 ? 1 : 0 }));
   const T = tage(D), basis = z() < .5 ? { lat: 7.9, lon: 98.3 } : null, a = Date.now(), e = P.erstelle(o, T, { basis, tempo }); max = Math.max(max, Date.now() - a);
   const alle = T.flatMap(d => e.tage[d].map(h => h.o.id)).concat(e.rest.map(x => x.id)).sort((x, y) => x - y);
   A.deepStrictEqual(alle, o.map(x => x.id), 'jeder Ort genau einmal'); for (const d of T) A(e.tage[d].length <= 5, 'Tag zu voll');
+  for (const d of T) if (e.tage[d].some(h => h.o.ins)) A(e.tage[d].filter(h => h.o.k !== 'nacht').length === 1 || e.tage[d].every(h => h.o.ins && h.o.k === 'nacht'), 'Insel nicht allein');
   for (const d of T) for (const x of P.zeiten(e.tage[d], { basis, datum: d }).zeilen) if (x.typ === 'halt') A(x.bis > x.von && x.von >= 540);
   // Einsortieren lässt Bestehendes in Ruhe
   const neu = { id: 999, k: 'kultur', lat: 7.9, lon: 98.31 }, f = P.erstelle([neu], T, { basis, tempo, fest: e.tage });
